@@ -1,0 +1,85 @@
+rules_version = '2';
+
+/**
+ * VCL Firestore Security Rules — DRAFT for Phase 2 review.
+ * NOT YET DEPLOYED. Deploy only after explicit approval.
+ *
+ * Roles are stored on users/{uid}.role = 'ADMIN' | 'SCORER' | 'VIEWER'.
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userRole() {
+      return isSignedIn()
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+        : 'ANON';
+    }
+
+    function isAdmin() { return userRole() == 'ADMIN'; }
+    function isScorer() { return userRole() == 'SCORER'; }
+
+    // Public catalog: published matches/tournaments/teams/players are world-readable.
+    match /tournaments/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /teams/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /players/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /matches/{matchId} {
+      allow read: if true;              // public live scores are read-only
+      allow create, delete: if isAdmin();
+
+      // Live score state written only by admins or scorers assigned to the match.
+      allow update: if isAdmin() || (isScorer()
+        && resource.data.scorerIds.hasAny([request.auth.uid]));
+
+      // Immutable ball-by-ball event log (server idempotency via eventId).
+      match /deliveries/{deliveryId} {
+        allow read: if true;
+        allow create: if isAdmin() || (isScorer()
+          && get(/databases/$(database)/documents/matches/$(matchId)).data.scorerIds
+                .hasAny([request.auth.uid]));
+        allow update, delete: if isAdmin(); // corrections preserve audit history
+      }
+      match /events/{eventId} {
+        allow read: if true;
+        allow create: if isAdmin() || isScorer();
+        allow update, delete: if isAdmin();
+      }
+      match /innings/{inningsId} {
+        allow read: if true;
+        allow write: if isAdmin() || isScorer();
+      }
+      match /score_state/{stateId} {
+        allow read: if true;
+        allow write: if isAdmin() || isScorer();
+      }
+      match /broadcast_settings/{settingsId} {
+        allow read: if true;             // OBS overlay reads, never requires login
+        allow write: if isAdmin();
+      }
+    }
+
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /activity_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isSignedIn();
+      allow update, delete: if false;    // audit trail is append-only
+    }
+  }
+}

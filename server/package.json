@@ -1,0 +1,20 @@
+{
+  "name": "vcl-backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "VCL Cloud Run backend — secure scoring and admin endpoints over Firebase",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "firebase-admin": "^12.7.0",
+    "cors": "^2.8.5"
+  },
+  "engines": {
+    "node": "20"
+  }
+}

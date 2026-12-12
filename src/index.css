@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #071426;
+  --color-navy-2: #10233d;
+  --color-cyan: #00d9ff;
+  --color-flame: #ff8a24;
+  --font-display: "Barlow Condensed", "Noto Sans Bengali", sans-serif;
+  --font-body: "Inter", "Noto Sans Bengali", sans-serif;
+}
+
+html,
+body {
+  background-color: #071426;
+  color: #ffffff;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* OBS overlay mode: fully transparent page + no scrollbars, so the
+   browser source composites cleanly over the video feed. */
+html.overlay-mode,
+html.overlay-mode body {
+  background: transparent !important;
+  overflow: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.bn {
+  font-family: "Noto Sans Bengali", "Inter", sans-serif;
+}
+
+/* Broadcast style helpers */
+.broadcast-card {
+  background: linear-gradient(160deg, rgba(16, 35, 61, 0.9), rgba(7, 20, 38, 0.95));
+  border: 1px solid rgba(0, 217, 255, 0.12);
+}
+
+.glow-cyan {
+  box-shadow: 0 0 24px rgba(0, 217, 255, 0.18);
+}
+
+.text-stroke-cyan {
+  text-shadow: 0 0 18px rgba(0, 217, 255, 0.55);
+}
+
+::selection {
+  background: #00d9ff;
+  color: #071426;
+}
+
+/* Thin scrollbars for dashboard */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 217, 255, 0.25) transparent;
+}
